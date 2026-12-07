@@ -2,12 +2,17 @@
 <html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
+    />
     <meta
       name="description"
       content="Links oficiais de Duilio Luz: DLuz Digital (marketing digital, vídeos, sites e tráfego pago), DLuz GG, DLuz Games e canais oficiais."
     />
-    <meta name="theme-color" content="#F6F6F3" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F6F6F3" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#F6F6F3" />
 
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://contato.dluz.com.br/" />
@@ -40,7 +45,7 @@
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
-    <header class="topbar">
+    <header class="topbar" id="topbar" data-scrolled="false">
       <div class="shell topbar-inner">
         <a href="#topo" class="topbar-brand" aria-label="Início de contato.dluz.com.br">
           <img
@@ -54,23 +59,34 @@
         </a>
 
         <button type="button" class="share-btn" id="share-btn" aria-label="Compartilhar esta página">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path
-              d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13"
-              stroke="currentColor"
-              stroke-width="1.9"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </svg>
-          <span id="share-label">Compartilhar</span>
+          <span class="share-icon-slot" aria-hidden="true">
+            <svg class="share-icon share-icon-send" width="15" height="15" viewBox="0 0 24 24" fill="none">
+              <path
+                d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <svg class="share-icon share-icon-check" width="15" height="15" viewBox="0 0 24 24" fill="none">
+              <path
+                d="M5 13l4 4L19 7"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </span>
+          <span class="share-label" id="share-label">Compartilhar</span>
         </button>
       </div>
     </header>
 
     <main id="topo" class="shell page-grid">
       <aside class="profile-column" aria-label="Perfil de Duilio Luz">
-        <section class="profile-card">
+        <section class="profile-card enter-unit enter-profile">
           <div class="profile-head">
             <figure class="avatar-frame">
               <img
@@ -91,7 +107,7 @@
           </div>
 
           <p class="profile-summary">
-            Entretenimento, games e marketing digital no mesmo ecossistema. Aqui você encontra meus canais oficiais e fala direto comigo para divulgar sua empresa ou projeto.
+            Entretenimento, games e marketing digital no mesmo ecossistema. Aqui você acessa meus canais oficiais e fala direto comigo para divulgar sua empresa ou projeto.
           </p>
 
           <nav class="quick-socials" aria-label="Atalhos rápidos">
@@ -165,7 +181,7 @@
       </aside>
 
       <div class="content-column">
-        <section class="agency-spotlight" aria-labelledby="agency-heading">
+        <section class="agency-spotlight enter-unit enter-lead" aria-labelledby="agency-heading">
           <div class="agency-brand-lockup">
             <img
               src="./assets/dluz-digital-simbolo.png"
@@ -192,7 +208,8 @@
 
           <div class="intent-group">
             <span class="intent-label" id="intent-label">Escolha o assunto para adiantar a conversa</span>
-            <div class="segmented-control" role="radiogroup" aria-labelledby="intent-label">
+            <div class="segmented-control" id="intent-control" role="radiogroup" aria-labelledby="intent-label">
+              <span class="segment-thumb" id="intent-thumb" aria-hidden="true"></span>
               <button type="button" class="segment-option" role="radio" aria-checked="true" data-intent="divulgar">
                 Divulgar empresa
               </button>
@@ -228,7 +245,7 @@
                   stroke-linejoin="round"
                 />
               </svg>
-              <span id="agency-cta-text">Falar sobre minha empresa no WhatsApp</span>
+              <span class="cta-label" id="agency-cta-text">Falar sobre minha empresa no WhatsApp</span>
             </a>
 
             <div class="agency-secondary-links">
@@ -253,7 +270,7 @@
           </div>
         </section>
 
-        <section class="channels-section" aria-labelledby="channels-heading">
+        <section class="channels-section enter-unit enter-channels" aria-labelledby="channels-heading">
           <div class="section-header">
             <h2 id="channels-heading" class="section-title">Meus canais oficiais</h2>
             <p class="section-desc">
@@ -261,7 +278,8 @@
             </p>
           </div>
 
-          <div class="channel-tabs" role="tablist" aria-label="Filtrar canais oficiais">
+          <div class="channel-tabs" id="channel-tabs" role="tablist" aria-label="Filtrar canais oficiais">
+            <span class="tab-thumb" id="tab-thumb" aria-hidden="true"></span>
             <button
               type="button"
               class="tab-btn"
@@ -453,7 +471,7 @@
           </div>
         </section>
 
-        <section class="about-section" aria-labelledby="about-heading">
+        <section class="about-section enter-unit enter-about" aria-labelledby="about-heading">
           <div class="about-inner">
             <h2 id="about-heading" class="section-title">Sobre mim</h2>
             <p class="about-text">
@@ -488,6 +506,15 @@
         </div>
       </div>
     </footer>
+
+    <div class="toast-region" aria-live="polite" aria-atomic="true">
+      <div class="toast" id="copy-toast" data-visible="false" role="status">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span id="copy-toast-text">Link contato.dluz.com.br copiado</span>
+      </div>
+    </div>
 
     <script src="./app.js" defer></script>
   </body>

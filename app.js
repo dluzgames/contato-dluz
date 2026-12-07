@@ -1,5 +1,7 @@
 (() => {
   const WHATSAPP_NUMBER = "5563999432564";
+  const prefersReducedMotion = () =>
+    window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const INTENTS = {
     divulgar: {
@@ -45,6 +47,8 @@
 
   const ARROW_SVG =
     '<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M7 17L17 7M17 7H9M17 7V15" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  const TAB_ORDER = ["principais", "dluzgg", "dluzgames", "ecossistema"];
 
   const CHANNELS = {
     principais: [
@@ -195,40 +199,121 @@
     ]
   };
 
+  /* 1. Sticky Topbar Scroll Edge Effect */
+  const topbar = document.getElementById("topbar");
+  function syncScrollState() {
+    if (!topbar) return;
+    topbar.dataset.scrolled = window.scrollY > 8 ? "true" : "false";
+  }
+  syncScrollState();
+  window.addEventListener("scroll", syncScrollState, { passive: true });
+
+  /* 2. Sliding Thumb Helper (interruptible GPU transform) */
+  function positionThumb(container, thumb, activeEl, instant = false) {
+    if (!container || !thumb || !activeEl) return;
+    const x = activeEl.offsetLeft;
+    const y = activeEl.offsetTop;
+    const w = activeEl.offsetWidth;
+    const h = activeEl.offsetHeight;
+
+    if (instant) {
+      thumb.style.transition = "none";
+    }
+    thumb.style.width = `${w}px`;
+    thumb.style.height = `${h}px`;
+    thumb.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+    thumb.dataset.ready = "true";
+    container.dataset.thumbReady = "true";
+
+    if (instant) {
+      thumb.getBoundingClientRect();
+      thumb.style.transition = "";
+    }
+  }
+
+  /* 3. DLuz Digital Intent Segmented Control + Blur Crossfade */
+  const intentControl = document.getElementById("intent-control");
+  const intentThumb = document.getElementById("intent-thumb");
   const intentButtons = Array.from(document.querySelectorAll("[data-intent]"));
   const intentNote = document.getElementById("intent-note");
   const ctaLink = document.getElementById("agency-whatsapp-cta");
   const ctaText = document.getElementById("agency-cta-text");
 
-  function setIntent(key) {
-    const data = INTENTS[key];
-    if (!data) return;
+  let activeIntent = "divulgar";
+  let intentSwapTimer = null;
 
+  function setIntent(key, { animate = true } = {}) {
+    const data = INTENTS[key];
+    if (!data || (key === activeIntent && animate)) return;
+    activeIntent = key;
+
+    let activeBtn = null;
     intentButtons.forEach((btn) => {
-      btn.setAttribute("aria-checked", String(btn.dataset.intent === key));
+      const isSelected = btn.dataset.intent === key;
+      btn.setAttribute("aria-checked", String(isSelected));
+      if (isSelected) activeBtn = btn;
     });
 
-    if (intentNote) intentNote.textContent = data.note;
-    if (ctaText) ctaText.textContent = data.cta;
+    positionThumb(intentControl, intentThumb, activeBtn, !animate || prefersReducedMotion());
+
     if (ctaLink) {
       ctaLink.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(data.message)}`;
     }
+
+    if (intentSwapTimer) {
+      window.clearTimeout(intentSwapTimer);
+      intentSwapTimer = null;
+    }
+
+    if (!animate || prefersReducedMotion()) {
+      if (intentNote) intentNote.textContent = data.note;
+      if (ctaText) ctaText.textContent = data.cta;
+      return;
+    }
+
+    intentNote?.classList.add("is-swapping");
+    ctaText?.classList.add("is-swapping");
+
+    intentSwapTimer = window.setTimeout(() => {
+      if (intentNote) intentNote.textContent = data.note;
+      if (ctaText) ctaText.textContent = data.cta;
+      requestAnimationFrame(() => {
+        intentNote?.classList.remove("is-swapping");
+        ctaText?.classList.remove("is-swapping");
+      });
+    }, 95);
   }
 
   intentButtons.forEach((btn) => {
-    btn.addEventListener("click", () => setIntent(btn.dataset.intent));
+    btn.addEventListener("click", () => setIntent(btn.dataset.intent, { animate: true }));
   });
 
+  /* 4. Official Channels Tabs with Spatial Direction via WAAPI */
+  const channelTabs = document.getElementById("channel-tabs");
+  const tabThumb = document.getElementById("tab-thumb");
   const tabButtons = Array.from(document.querySelectorAll("[data-tab]"));
   const channelList = document.getElementById("channel-list");
 
-  function renderChannels(tabKey) {
-    const items = CHANNELS[tabKey];
-    if (!items || !channelList) return;
+  let activeTab = "principais";
+  let listAnim = null;
 
+  function renderChannels(tabKey, { animate = true } = {}) {
+    const items = CHANNELS[tabKey];
+    if (!items || !channelList || (tabKey === activeTab && animate)) return;
+
+    const prevIndex = TAB_ORDER.indexOf(activeTab);
+    const nextIndex = TAB_ORDER.indexOf(tabKey);
+    const direction = nextIndex >= prevIndex ? 1 : -1;
+    activeTab = tabKey;
+
+    let activeBtn = null;
     tabButtons.forEach((btn) => {
-      btn.setAttribute("aria-selected", String(btn.dataset.tab === tabKey));
+      const isSelected = btn.dataset.tab === tabKey;
+      btn.setAttribute("aria-selected", String(isSelected));
+      if (isSelected) activeBtn = btn;
     });
+
+    positionThumb(channelTabs, tabThumb, activeBtn, !animate || prefersReducedMotion());
 
     channelList.innerHTML = items
       .map(
@@ -244,14 +329,59 @@
         `
       )
       .join("");
+
+    if (!animate || !channelList.animate) return;
+    if (listAnim) listAnim.cancel();
+
+    const offsetX = prefersReducedMotion() ? 0 : direction * 10;
+    listAnim = channelList.animate(
+      [
+        { opacity: 0.2, transform: `translate3d(${offsetX}px, 0, 0)` },
+        { opacity: 1, transform: "translate3d(0, 0, 0)" }
+      ],
+      {
+        duration: prefersReducedMotion() ? 140 : 210,
+        easing: "cubic-bezier(0.23, 1, 0.32, 1)",
+        fill: "both"
+      }
+    );
   }
 
   tabButtons.forEach((btn) => {
-    btn.addEventListener("click", () => renderChannels(btn.dataset.tab));
+    btn.addEventListener("click", () => renderChannels(btn.dataset.tab, { animate: true }));
   });
 
+  /* Position sliding thumbs after fonts & on resize */
+  function syncAllThumbs() {
+    const activeIntentBtn = intentControl?.querySelector('[aria-checked="true"]');
+    const activeTabBtn = channelTabs?.querySelector('[aria-selected="true"]');
+    positionThumb(intentControl, intentThumb, activeIntentBtn, true);
+    positionThumb(channelTabs, tabThumb, activeTabBtn, true);
+  }
+
+  syncAllThumbs();
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(syncAllThumbs);
+  }
+  window.addEventListener("resize", syncAllThumbs, { passive: true });
+
+  /* 5. Share Button + Sonner-style Interruptible Toast */
   const shareBtn = document.getElementById("share-btn");
   const shareLabel = document.getElementById("share-label");
+  const copyToast = document.getElementById("copy-toast");
+  const copyToastText = document.getElementById("copy-toast-text");
+  let toastTimer = null;
+  let copiedResetTimer = null;
+
+  function showToast(text) {
+    if (!copyToast || !copyToastText) return;
+    copyToastText.textContent = text;
+    copyToast.dataset.visible = "true";
+    if (toastTimer) window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => {
+      copyToast.dataset.visible = "false";
+    }, 2400);
+  }
 
   if (shareBtn && shareLabel) {
     shareBtn.addEventListener("click", async () => {
@@ -266,18 +396,23 @@
           await navigator.share(shareData);
           return;
         } catch {
-          // User canceled or share unsupported in context, fall through to copy
+          // User canceled native share or unsupported context
         }
       }
 
       try {
         await navigator.clipboard.writeText("https://contato.dluz.com.br");
-        shareLabel.textContent = "Link copiado";
-        window.setTimeout(() => {
+        shareBtn.dataset.copied = "true";
+        shareLabel.textContent = "Copiado";
+        showToast("Link contato.dluz.com.br copiado");
+
+        if (copiedResetTimer) window.clearTimeout(copiedResetTimer);
+        copiedResetTimer = window.setTimeout(() => {
+          shareBtn.dataset.copied = "false";
           shareLabel.textContent = "Compartilhar";
         }, 2200);
       } catch {
-        shareLabel.textContent = "contato.dluz.com.br";
+        showToast("contato.dluz.com.br");
       }
     });
   }
